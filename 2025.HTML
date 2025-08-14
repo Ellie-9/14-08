@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Posada Navideña</title>
+
+  <!-- Fuentes + Tailwind -->
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            primary: { DEFAULT: '#d8b573' }, /* dorado */
+            royal: { DEFAULT: '#1e3a8a' }    /* azul profundo */
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { height: 100%; }
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; }
+
+    /* ===== Fondo ROJO metálico animado ===== */
+    .metal-red {
+      /* capa base roja */
+      background:
+        radial-gradient(1800px 900px at 120% -10%, rgba(255,255,255,.08), transparent 60%),
+        radial-gradient(1500px 700px at -20% 120%, rgba(255,255,255,.06), transparent 60%),
+        linear-gradient(135deg, #7a0a0a, #b51212 40%, #e11b1b 60%, #8f0f0f);
+      position: relative;
+      overflow: hidden;
+    }
+    /* brillo que se mueve */
+    .metal-red::before {
+      content:"";
+      position:absolute; inset:-20%;
+      background: linear-gradient(100deg, transparent 40%, rgba(255,255,255,.22) 50%, transparent 60%);
+      transform: translateX(-60%) rotate(8deg);
+      animation: shine 6s linear infinite;
+      pointer-events: none;
+    }
+    @keyframes shine { to { transform: translateX(60%) rotate(8deg); } }
+
+    /* ===== Nieve visible sobre rojo ===== */
+    .flake { position: fixed; top: -10px; width: 7px; height: 7px; background: #fff; border-radius: 999px; opacity:.95; pointer-events:none;
+             filter: drop-shadow(0 2px 4px rgba(0,0,0,.25)) blur(.2px); z-index: 30; }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); opacity: .98; } }
+
+    /* Títulos elegantes */
+    .title { font-family: "Playfair Display", serif; }
+
+    /* Animación letra-por-letra */
+    .char { display:inline-block; transform: translateY(16px) scale(.98); opacity:0; }
+    @keyframes pop {
+      0%   { transform: translateY(16px) scale(.98); opacity:0; }
+      60%  { transform: translateY(-4px) scale(1.02); opacity:1; }
+      100% { transform: translateY(0)    scale(1); }
+    }
+
+    /* Entradas suaves */
+    .fade-up { opacity:0; transform: translateY(12px); animation: fadeUp .7s ease forwards; }
+    @keyframes fadeUp { to { opacity:1; transform: translateY(0); } }
+
+    /* Aros dorados sutiles */
+    .gold-ring { box-shadow: 0 0 0 2px rgba(216,181,115,.35) inset; }
+  </style>
+</head>
+
+<body class="metal-red text-neutral-50">
+
+<!-- ===== Configuración rápida ===== -->
+<script>
+  const INVITACION = {
+    titulo: "Posada Navideña",
+    fechaISO: "2025-12-23T13:30:00",
+    lugar: "Jardín La Casa Verde",
+    direccion: "Unión 253, Tepeyac Insurgentes, Gustavo A. Madero, 07020 CDMX",
+    mensaje: "Acompáñanos a celebrar con ponche, villancicos y mucha alegría. ¡No faltes!",
+    dresscode: "Toques dorados o azules ✨",
+    rsvpLink: "https://wa.me/5215555555555?text=Confirmo%20para%20la%20Posada%20Navideña",
+    mapaLink: "https://maps.google.com/?q=Union%20253%20Tepeyac%20Insurgentes%20Gustavo%20A.%20Madero%2007020%20CDMX",
+    enlaceQR: "https://wa.me/5215555555555?text=Confirmo%20para%20la%20Posada%20Navideña",
+    logoSrc: "./logo.png",               // SUBE tu logo como logo.png
+    arbolSrc: "./arbol-realista.jpg"     // SUBE tu árbol como arbol-realista.jpg
+  };
+</script>
+
+<main id="card" class="mx-auto max-w-4xl p-4 md:p-8 relative z-10">
+  <!-- Barra -->
+  <header class="flex items-center justify-between gap-4 py-2">
+    <div class="flex items-center gap-3">
+      <label class="flex items-center gap-2 text-sm cursor-pointer">
+        <input id="snowToggle" type="checkbox" class="accent-amber-300" checked/>
+        Nieve
+      </label>
+    </div>
+    <button id="exportBtn" class="px-3 py-2 rounded-lg border border-white/30 text-sm hover:bg-white/10">
+      Exportar PNG
+    </button>
+  </header>
+
+  <!-- Tarjeta principal -->
+  <section class="relative overflow-hidden rounded-2xl border border-white/25 shadow-2xl bg-white/10 backdrop-blur-md">
+    <!-- Top -->
+    <div class="relative px-6 pt-8 pb-4 text-center">
+      <!-- Logo -->
+      <img id="logo" src="" alt="Logo" class="mx-auto h-16 md:h-20 object-contain mb-2 fade-up"
+           onerror="this.alt='(Sube logo.png para mostrar el logo)'; this.style.opacity=.6;">
+
+      <!-- Título con letras animadas -->
+      <h1 id="titulo" class="title text-4xl md:text-5xl font-semibold tracking-wide drop-shadow-[0_2px_6px_rgba(0,0,0,.25)]"></h1>
+      <p class="mt-2 text-sm uppercase tracking-[0.25em] text-amber-200/90 fade-up" style="animation-delay:.2s">
+        ¡Estás invitad@!
+      </p>
+
+      <div class="mt-6 grid md:grid-cols-[1.1fr_.9fr] items-center gap-8">
+        <!-- Info -->
+        <div class="grid gap-3 text-left">
+          <div class="p-4 rounded-xl border border-white/30 gold-ring fade-up" style="animation-delay:.2s">
+            <div class="text-neutral-200 text-xs">Fecha & Hora</div>
+            <div id="fecha" class="title text-2xl text-white"></div>
+          </div>
+          <div class="p-4 rounded-xl border border-white/30 fade-up" style="animation-delay:.35s">
+            <div class="text-neutral-200 text-xs">Lugar</div>
+            <div id="lugar" class="font-semibold text-white"></div>
+            <div id="direccion" class="text-neutral-200 text-sm"></div>
+          </div>
+          <div class="p-4 rounded-xl border border-white/30 fade-up" style="animation-delay:.5s">
+            <div class="text-neutral-200 text-xs">Código de vestimenta</div>
+            <div id="dresscode" class="font-medium text-amber-200"></div>
+          </div>
+
+          <!-- Contador -->
+          <div class="mt-2 fade-up" style="animation-delay:.65s">
+            <div class="text-[11px] uppercase tracking-widest text-neutral-200">Faltan</div>
+            <div id="countdown" class="mt-1 title text-3xl font-semibold text-amber-200"></div>
+          </div>
+
+          <!-- Botones -->
+          <div class="mt-4 grid sm:grid-cols-2 gap-3 fade-up" style="animation-delay:.8s">
+            <a id="rsvpBtn" target="_blank"
+               class="text-center px-4 py-3 rounded-xl border border-amber-300/60 text-amber-200 font-semibold hover:bg-amber-200/10 transition">
+               Confirmar asistencia
+            </a>
+            <a id="mapaBtn" target="_blank"
+               class="text-center px-4 py-3 rounded-xl border border-white/30 hover:bg-white/10 transition">
+               Ver ubicación / mapa
+            </a>
+          </div>
+        </div>
+
+        <!-- Árbol ultra realista grande -->
+        <figure class="relative fade-up" style="animation-delay:.35s">
+          <img id="arbol" src="" alt="Árbol Navideño" class="w-full h-[360px] md:h-[440px] rounded-2xl object-cover object-center shadow-xl border border-white/30"
+               onerror="this.alt='(Sube arbol-realista.jpg para mostrar el árbol)'; this.style.opacity=.6;">
+          <figcaption class="text-[11px] text-neutral-200 mt-2 text-center">(Árbol ultra realista)</figcaption>
+        </figure>
+      </div>
+
+      <!-- Mensaje -->
+      <p id="mensaje" class="mt-6 max-w-2xl mx-auto text-neutral-100 fade-up" style="animation-delay:1s"></p>
+    </div>
+  </section>
+
+  <!-- QR -->
+  <section class="mt-6 rounded-2xl border border-white/25 p-6 text-center bg-white/10 backdrop-blur-md">
+    <h3 class="title text-2xl mb-3 text-amber-200">Tu pase de entrada</h3>
+    <div id="qrcode" class="mx-auto inline-block"></div>
+    <div class="text-xs text-neutral-200 mt-2">Escanéame para confirmar</div>
+  </section>
+
+  <footer class="text-center text-xs text-neutral-200 mt-6">
+    © <span id="anio"></span> • Posada Navideña
+  </footer>
+</main>
+
+<!-- html2canvas + QR -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script>
+  // ===== Relleno base =====
+  const f = new Date(INVITACION.fechaISO);
+  const fechaFmt = f.toLocaleString('es-MX', { dateStyle: 'full', timeStyle: 'short' });
+  const $ = (id)=>document.getElementById(id);
+
+  $('fecha').textContent = fechaFmt;
+  $('lugar').textContent = INVITACION.lugar;
+  $('direccion').textContent = INVITACION.direccion;
+  $('dresscode').textContent = INVITACION.dresscode;
+  $('mensaje').textContent = INVITACION.mensaje;
+  $('anio').textContent = new Date().getFullYear();
+  $('rsvpBtn').href = INVITACION.rsvpLink;
+  $('mapaBtn').href = INVITACION.mapaLink;
+  $('logo').src = INVITACION.logoSrc;
+  $('arbol').src = INVITACION.arbolSrc;
+
+  // ===== Título con movimiento de letras =====
+  const titulo = INVITACION.titulo;
+  const tEl = $('titulo');
+  tEl.innerHTML = '';
+  [...titulo].forEach((ch, i)=>{
+    const span = document.createElement('span');
+    span.className = 'char title';
+    span.style.animation = `pop .7s ${0.04*i}s ease-out forwards`;
+    span.textContent = ch;
+    tEl.appendChild(span);
+  });
+
+  // ===== Contador =====
+  function tick(){
+    const now = new Date();
+    const diff = f - now;
+    if(diff <= 0){ $('countdown').textContent = "¡Hoy es la Posada!"; clearInterval(tmr); return; }
+    const d = Math.floor(diff/86400000);
+    const h = Math.floor((diff/3600000)%24);
+    const m = Math.floor((diff/60000)%60);
+    const s = Math.floor((diff/1000)%60);
+    $('countdown').textContent = `${d} días • ${h} h • ${m} m • ${s} s`;
+  }
+  const tmr = setInterval(tick, 1000); tick();
+
+  // ===== QR =====
+  new QRCode($("qrcode"), {
+    text: INVITACION.enlaceQR,
+    width: 164, height: 164,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+
+  // ===== Nieve =====
+  const snowToggle = $('snowToggle');
+  let snowInt = null;
+  function rand(min, max){ return Math.random()*(max-min)+min; }
+  function addFlake(){
+    const f = document.createElement('div');
+    f.className='flake';
+    f.style.left = rand(0,100)+'vw';
+    f.style.animation = `fall ${rand(7,13)}s linear forwards`;
+    f.style.opacity = rand(.85,1);
+    const size = rand(3.5,7.5);
+    f.style.width = f.style.height = size+'px';
+    document.body.appendChild(f);
+    setTimeout(()=>f.remove(), 14000);
+  }
+  function startSnow(){ addFlake(); snowInt = setInterval(addFlake, 220); }
+  function stopSnow(){ clearInterval(snowInt); document.querySelectorAll('.flake').forEach(n=>n.remove()); }
+  if(snowToggle.checked) startSnow();
+  snowToggle.addEventListener('change', e => e.target.checked ? startSnow() : stopSnow());
+
+  // ===== Exportar PNG =====
+  document.getElementById('exportBtn').addEventListener('click', async ()=>{
+    const node = document.getElementById('card');
+    const canvas = await html2canvas(node, { backgroundColor: null, scale: 2 });
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = url; a.download = 'posada-navidena.png'; a.click();
+  });
+</script>
+</body>
+</html>
